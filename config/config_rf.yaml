@@ -1,0 +1,37 @@
+# Конфігурація препроцесингу — Statlog German Credit (TrustScore AI)
+# Єдина відмінність між config_lr.yaml і config_rf.yaml — значення model_family.
+model_family: partitioning
+
+features:
+  numeric_continuous: [Duration, Credit_amount, Age, Installment_rate]
+  categorical_nominal: [Purpose, Housing, Credit_history, Job]
+  categorical_ordinal: [Checking_account, Saving_accounts, Employment]
+
+# Не передаються до ColumnTransformer; перевіряються validate_config.
+# Sex — розкодована стать; personal_status_sex — вихідне конфаундне поле (стать + сімейний стан).
+protected_attributes: [Sex, personal_status_sex]
+
+# Порядок рівнів для порядкових ознак (від меншого до більшого).
+ordinal_categories:
+  Checking_account: [no_account, "<0", "0-200", ">=200"]
+  Saving_accounts: [unknown, "<100", "100-500", "500-1000", ">=1000"]
+  Employment: [unemployed, "<1", "1-4", "4-7", ">=7"]
+
+imputation_policy:            # пороги; частка обчислюється при навчанні
+  numeric:
+    - {max_share: 0.10, strategy: median}
+    - {max_share: 0.40, strategy: median, add_indicator: true}
+    - {max_share: 1.00, strategy: constant, fill_value: 0, add_indicator: true}
+  categorical:
+    - {max_share: 0.10, strategy: most_frequent}
+    - {max_share: 1.00, strategy: constant, fill_value: "Missing"}
+
+transform_policy:
+  additive:
+    numeric_continuous: [log1p, standard_scaler]
+    categorical_nominal: [woe]
+    categorical_ordinal: [ordinal_encoder, standard_scaler]
+  partitioning:
+    numeric_continuous: [{winsorize: {lower: 0.05, upper: 0.95}}]
+    categorical_nominal: [one_hot]
+    categorical_ordinal: [ordinal_encoder]
