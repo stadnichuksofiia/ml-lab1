@@ -3,9 +3,12 @@
 model_family: additive
 
 features:
-  numeric_continuous: [Duration, Credit_amount, Age, Installment_rate]
-  categorical_nominal: [Purpose, Housing, Credit_history, Job]
-  categorical_ordinal: [Checking_account, Saving_accounts, Employment]
+  numeric_continuous: [Duration, Credit_amount, Age]
+  # Дискретна шкала 1–4 (частка доходу на платіж): заповнення лише значеннями шкали
+  numeric_discrete: [Installment_rate]
+  categorical_nominal: [Purpose, Housing, Credit_history]
+  # Job — рівні кваліфікації, тобто порядкова ознака
+  categorical_ordinal: [Checking_account, Saving_accounts, Employment, Job]
 
 # Не передаються до ColumnTransformer; перевіряються validate_config.
 # Sex — розкодована стать; personal_status_sex — вихідне конфаундне поле (стать + сімейний стан).
@@ -16,12 +19,18 @@ ordinal_categories:
   Checking_account: [no_account, "<0", "0-200", ">=200"]
   Saving_accounts: [unknown, "<100", "100-500", "500-1000", ">=1000"]
   Employment: [unemployed, "<1", "1-4", "4-7", ">=7"]
+  Job: [unemployed_unskilled_nonres, unskilled_res, skilled, highly_qualified]
 
 imputation_policy:            # пороги; частка обчислюється при навчанні
   numeric:
     - {max_share: 0.10, strategy: median}
     - {max_share: 0.40, strategy: median, add_indicator: true}
     - {max_share: 1.00, strategy: constant, fill_value: 0, add_indicator: true}
+  # Окрема секція для дискретних шкал: 0 поза шкалою 1–4 не має змісту,
+  # тому заповнення модою (реальне значення шкали) + індикатор пропуску.
+  numeric_discrete:
+    - {max_share: 0.10, strategy: most_frequent}
+    - {max_share: 1.00, strategy: most_frequent, add_indicator: true}
   categorical:
     - {max_share: 0.10, strategy: most_frequent}
     - {max_share: 1.00, strategy: constant, fill_value: "Missing"}
@@ -29,9 +38,11 @@ imputation_policy:            # пороги; частка обчислюєть�
 transform_policy:
   additive:
     numeric_continuous: [log1p, standard_scaler]
+    numeric_discrete: [standard_scaler]
     categorical_nominal: [woe]
     categorical_ordinal: [ordinal_encoder, standard_scaler]
   partitioning:
     numeric_continuous: [{winsorize: {lower: 0.05, upper: 0.95}}]
+    numeric_discrete: []
     categorical_nominal: [one_hot]
     categorical_ordinal: [ordinal_encoder]

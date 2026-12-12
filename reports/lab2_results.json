@@ -1,0 +1,227 @@
+{
+ "feature_counts": {
+  "Лаба 1\n(таблиця)": 11,
+  "+ сигнал\n(librosa)": 26,
+  "DFS вхід": 11,
+  "DFS вихід": 113,
+  "Увесь простір\nпісля DFS": 140
+ },
+ "protected_after_dfs": {
+  "by_name": [],
+  "max_abs_corr_with_sex": 0.21816690690530052,
+  "top_proxy": {
+   "dfs__NATURAL_LOGARITHM_MEAN_payments_DELAY_roll3": 0.218,
+   "dfs__NATURAL_LOGARITHM_MEAN_payments_DELAY_lag1": 0.202,
+   "dfs__NATURAL_LOGARITHM_Age": 0.176,
+   "dfs__MEAN_payments_AMT_PAYMENT___DELAY": 0.151,
+   "dfs__MEAN_payments_AMT_INSTALMENT___DELAY": 0.149
+  }
+ },
+ "aic": [
+  {
+   "блок": "база (Крок 1)",
+   "AIC": 782.0,
+   "ΔAIC до бази": 0.0,
+   "к-сть ознак": 22
+  },
+  {
+   "блок": "+ текст (TF-IDF/SVD)",
+   "AIC": 785.1,
+   "ΔAIC до бази": 3.1,
+   "к-сть ознак": 27
+  },
+  {
+   "блок": "+ сигнал (librosa)",
+   "AIC": 791.2,
+   "ΔAIC до бази": 9.2,
+   "к-сть ознак": 37
+  },
+  {
+   "блок": "+ DFS",
+   "AIC": 863.9,
+   "ΔAIC до бази": 82.0,
+   "к-сть ознак": 133
+  }
+ ],
+ "experiments": [
+  {
+   "Експеримент": "0. Non-ML Heuristic",
+   "ROC-AUC LR": 0.674,
+   "ROC-AUC RF": 0.674
+  },
+  {
+   "Експеримент": "1. Baseline",
+   "ROC-AUC LR": 0.747,
+   "ROC-AUC RF": 0.784
+  },
+  {
+   "Експеримент": "2. Manual FE",
+   "ROC-AUC LR": 0.738,
+   "ROC-AUC RF": 0.786
+  },
+  {
+   "Експеримент": "3. Extracted + AutoFE",
+   "ROC-AUC LR": 0.685,
+   "ROC-AUC RF": 0.714
+  },
+  {
+   "Експеримент": "4. Leaky Pipeline",
+   "ROC-AUC LR": 0.941,
+   "ROC-AUC RF": 0.951
+  }
+ ],
+ "auc0_full": 0.638095238095238,
+ "fairness": [
+  {
+   "модель": "LR",
+   "експеримент": "1. Baseline",
+   "DPR": 0.94,
+   "EOR": 0.979,
+   "approve_female": 0.822,
+   "approve_male": 0.874
+  },
+  {
+   "модель": "LR",
+   "експеримент": "4. Leaky",
+   "DPR": 0.939,
+   "EOR": 0.982,
+   "approve_female": 0.713,
+   "approve_male": 0.759
+  },
+  {
+   "модель": "RF",
+   "експеримент": "1. Baseline",
+   "DPR": 0.956,
+   "EOR": 0.956,
+   "approve_female": 0.822,
+   "approve_male": 0.859
+  },
+  {
+   "модель": "RF",
+   "експеримент": "4. Leaky",
+   "DPR": 0.904,
+   "EOR": 0.987,
+   "approve_female": 0.663,
+   "approve_male": 0.734
+  }
+ ],
+ "selection": {
+  "n_before": 151,
+  "n_filter": 30,
+  "sfs": [
+   "numeric_continuous__Duration",
+   "categorical_nominal__oofwoe_Purpose",
+   "categorical_nominal__oofwoe_Housing",
+   "categorical_nominal__oofwoe_Credit_history",
+   "categorical_ordinal__Checking_account",
+   "categorical_ordinal__Employment",
+   "numeric_interactions__Duration",
+   "text_complaint__text_svd0",
+   "numeric_signal__signal_mfcc6",
+   "numeric_signal__signal_mfcc9",
+   "numeric_dfs__dfs__MAX_payments_DELAY_roll3___AMT_PAYMENT",
+   "numeric_dfs__dfs__MAX_payments_DELAY_roll3___PAY_RATIO",
+   "numeric_dfs__dfs__MEAN_payments_AMT_INSTALMENT___DELAY_roll3",
+   "numeric_dfs__dfs__MEAN_payments_PAY_RATIO___DELAY_roll3",
+   "numeric_dfs__dfs__NATURAL_LOGARITHM_Duration"
+  ],
+  "l1": [
+   "categorical_nominal__oofwoe_Credit_history",
+   "categorical_ordinal__Checking_account",
+   "numeric_continuous__Duration",
+   "numeric_dfs__dfs__MEAN_payments_PAY_RATIO___DELAY_roll3",
+   "numeric_signal__signal_mfcc12",
+   "numeric_interactions__ratio_Duration_over_Age",
+   "categorical_highcard__oofwoe_cross_Purpose_Credit_history_Job_Housing_Saving_accounts_Employment",
+   "categorical_nominal__oofwoe_Housing",
+   "numeric_signal__signal_mfcc9",
+   "text_complaint__text_svd0",
+   "categorical_ordinal__Employment",
+   "categorical_nominal__oofwoe_Purpose",
+   "numeric_signal__signal_mfcc8",
+   "numeric_dfs__dfs__MAX_payments_DELAY_roll3___AMT_PAYMENT",
+   "numeric_dfs__dfs__MAX_payments_DELAY___AMT_INSTALMENT",
+   "numeric_dfs__dfs__MEAN_payments_AMT_PAYMENT___DELAY_lag1",
+   "numeric_signal__signal_zcr",
+   "numeric_dfs__dfs__MEAN_payments_DELAY_lag1___DELAY",
+   "numeric_dfs__dfs__MAX_payments_NATURAL_LOGARITHM_PAY_RATIO",
+   "numeric_dfs__dfs__NATURAL_LOGARITHM_MAX_payments_PAY_RATIO",
+   "numeric_dfs__dfs__NATURAL_LOGARITHM_MEAN_payments_DELAY_lag1",
+   "numeric_dfs__dfs__MEAN_payments_month_sin"
+  ],
+  "tree": [
+   "categorical_ordinal__Checking_account",
+   "categorical_nominal__oofwoe_Credit_history",
+   "numeric_interactions__ratio_Duration_over_Age",
+   "numeric_interactions__ratio_Credit_amount_over_Duration",
+   "categorical_nominal__oofwoe_Purpose",
+   "numeric_dfs__dfs__NATURAL_LOGARITHM_MEAN_payments_AMT_PAYMENT",
+   "categorical_ordinal__Employment",
+   "numeric_continuous__Duration",
+   "numeric_dfs__dfs__MEAN_payments_month_sin",
+   "numeric_signal__signal_mfcc2",
+   "numeric_interactions__Duration",
+   "numeric_dfs__dfs__NATURAL_LOGARITHM_Duration",
+   "numeric_dfs__dfs__COUNT_payments",
+   "numeric_dfs__dfs__MEAN_payments_NATURAL_LOGARITHM_month_cos",
+   "numeric_signal__signal_mfcc1"
+  ],
+  "rfe": [
+   "categorical_nominal__oofwoe_Credit_history",
+   "categorical_ordinal__Checking_account",
+   "numeric_interactions__ratio_Credit_amount_over_Duration",
+   "numeric_interactions__ratio_Credit_amount_over_Age",
+   "numeric_signal__signal_mfcc12",
+   "numeric_signal__signal_mfcc8",
+   "numeric_dfs__dfs__MAX_payments_AMT_INSTALMENT___DELAY",
+   "numeric_dfs__dfs__MAX_payments_AMT_INSTALMENT___DELAY_lag1",
+   "numeric_dfs__dfs__MAX_payments_AMT_INSTALMENT___DELAY_roll3",
+   "numeric_dfs__dfs__MAX_payments_AMT_PAYMENT___DELAY_roll3",
+   "numeric_dfs__dfs__MAX_payments_PAY_RATIO___AMT_INSTALMENT",
+   "numeric_dfs__dfs__MEAN_payments_PAY_RATIO___AMT_PAYMENT",
+   "numeric_dfs__dfs__MEAN_payments_PAY_RATIO___DELAY",
+   "numeric_dfs__dfs__MEAN_payments_PAY_RATIO___DELAY_lag1",
+   "numeric_dfs__dfs__MEAN_payments_PAY_RATIO___DELAY_roll3"
+  ],
+  "n_high_corr_pairs": 89,
+  "n_constant": 0
+ },
+ "missing_by_class": [
+  {
+   "ознака": "Saving_accounts",
+   "bad": 0.076,
+   "good": 0.051,
+   "share_train (audit_)": 0.0586
+  },
+  {
+   "ознака": "Employment",
+   "bad": 0.2,
+   "good": 0.2,
+   "share_train (audit_)": 0.2
+  },
+  {
+   "ознака": "Installment_rate",
+   "bad": 0.471,
+   "good": 0.439,
+   "share_train (audit_)": 0.4486
+  },
+  {
+   "ознака": "Age",
+   "bad": 0.162,
+   "good": 0.143,
+   "share_train (audit_)": 0.1486
+  }
+ ],
+ "dfs_missing": {
+  "n_cols": 61,
+  "mean_share": 0.4282201405152225
+ },
+ "extract_audit": {
+  "signal_empty_series": 0,
+  "ratio_invalid_payments": 14
+ },
+ "dfs_counts": {
+  "DFS: вхід (клієнти + платежі)": 11,
+  "DFS: вихід (нові ознаки)": 113
+ }
+}

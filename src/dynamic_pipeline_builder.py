@@ -80,9 +80,7 @@ class AdaptiveImputer(BaseEstimator, TransformerMixin):
 
     @staticmethod
     def _make_imputer(rule: Dict[str, Any]) -> SimpleImputer:
-        # Індикатор пропуску формується в transform самим AdaptiveImputer і
-        # створюється ЗАВЖДИ, коли правило його вимагає, навіть якщо в train
-        # пропусків немає: розмірність train/test гарантовано однакова.
+        # Індикатор пропуску формує сам AdaptiveImputer (див. indicator_cols_).
         return SimpleImputer(
             strategy=rule["strategy"],
             fill_value=rule.get("fill_value"),
@@ -105,9 +103,12 @@ class AdaptiveImputer(BaseEstimator, TransformerMixin):
             imputer.fit(column)
             self.imputers_[col] = imputer
             self.audit_[col] = {"missing_share": round(share, 4), "rule": dict(rule)}
-        self.indicator_cols_ = [
-            c for c in df.columns if self.audit_[c]["rule"].get("add_indicator", False)
-        ]
+        # П. 3.4.6: якщо хоч одне правило політики групи вимагає індикатор, індикатор
+        # створюється для ВСІХ колонок групи — незалежно від того, яке правило обрано
+        # і чи були пропуски в train. Тоді пропуск, що вперше з'явився в тесті там,
+        # де в train його не було, не губиться, а розмірність не залежить від даних.
+        group_needs_indicator = any(r.get("add_indicator", False) for r in self.policy)
+        self.indicator_cols_ = list(df.columns) if group_needs_indicator else []
         return self
 
     def transform(self, X):
@@ -284,9 +285,11 @@ class DynamicPipelineBuilder:
                 if name not in STEP_REGISTRY:
                     raise ValueError(f"Невідомий крок {name!r} у групі {group!r}")
 
-    @staticmethod
-    def _imputation_kind(group: str) -> str:
-        # Група 'numeric_continuous' -> секція 'numeric' в imputation_policy.
+    def _imputation_kind(self, group: str) -> str:
+        # Якщо для групи є власна секція (напр. 'numeric_discrete') — вона;
+        # інакше секція за префіксом: 'numeric_continuous' -> 'numeric'.
+        if group in self.config.get("imputation_policy", {}):
+            return group
         return group.split("_", 1)[0]
 
     def build(self) -> ColumnTransformer:

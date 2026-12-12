@@ -1,0 +1,102 @@
+# Лаба 2. Розширена конфігурація. Єдина відмінність між config_lr_lab2.yaml і config_rf_lab2.yaml — model_family.
+model_family: partitioning
+
+features:
+  numeric_continuous: [Duration, Credit_amount, Age]
+  # Дискретна шкала 1–4 (частка доходу на платіж): заповнення лише значеннями шкали
+  numeric_discrete: [Installment_rate]
+  categorical_nominal: [Purpose, Housing, Credit_history]
+  # Job — рівні кваліфікації, тобто порядкова ознака
+  categorical_ordinal: [Checking_account, Saving_accounts, Employment, Job]
+  # Крок 1, категорія Б: взаємодії (сума/тривалість, сума/вік, тривалість/вік)
+  numeric_interactions: [Credit_amount, Duration, Age]
+  # Крок 1, категорія В: профіль заявки (висока кардинальність) -> OOF-WoE
+  categorical_highcard: [Purpose, Credit_history, Job, Housing, Saving_accounts, Employment]
+  # Крок 2: текст скарги (TF-IDF -> SVD навчається лише на train)
+  text_complaint: [complaint_text]
+  # Крок 2: ознаки сигналу (librosa), Крок 1 кат. А + Крок 3: DFS-ознаки — розгортаються за шаблоном
+  numeric_signal: ["re:^signal_"]
+  numeric_dfs: ["re:^dfs__"]
+
+protected_attributes: [Sex, personal_status_sex]
+
+ordinal_categories:
+  Checking_account: [no_account, "<0", "0-200", ">=200"]
+  Saving_accounts: [unknown, "<100", "100-500", "500-1000", ">=1000"]
+  Employment: [unemployed, "<1", "1-4", "4-7", ">=7"]
+  Job: [unemployed_unskilled_nonres, unskilled_res, skilled, highly_qualified]
+
+imputation_policy:
+  numeric:
+    - {max_share: 0.10, strategy: median}
+    - {max_share: 0.40, strategy: median, add_indicator: true}
+    - {max_share: 1.00, strategy: constant, fill_value: 0, add_indicator: true}
+  # Окрема секція для дискретних шкал: 0 поза шкалою 1–4 не має змісту,
+  # тому заповнення модою (реальне значення шкали) + індикатор пропуску.
+  numeric_discrete:
+    - {max_share: 0.10, strategy: most_frequent}
+    - {max_share: 1.00, strategy: most_frequent, add_indicator: true}
+  categorical:
+    - {max_share: 0.10, strategy: most_frequent}
+    - {max_share: 1.00, strategy: constant, fill_value: "Missing"}
+  text:
+    - {max_share: 1.00, strategy: constant, fill_value: ""}
+  # Похідні групи — власні секції без індикаторів: індикатори для Credit_amount/Duration/Age
+  # уже створює numeric_continuous, а пропуски сигналу й DFS мають ОДИН спільний механізм
+  # (клієнт без платежів / ділення на 0), який уже кодує dfs__COUNT_payments.
+  # Індикатор на кожну з ~130 колонок дав би ~130 ідентичних колонок (мультиколінеарність).
+  numeric_interactions:
+    - {max_share: 1.00, strategy: median}
+  numeric_signal:
+    - {max_share: 1.00, strategy: median}
+  numeric_dfs:
+    - {max_share: 1.00, strategy: median}
+
+transform_policy:
+  additive:
+    numeric_continuous: [log1p, standard_scaler]
+    numeric_discrete: [standard_scaler]
+    categorical_nominal: [{oof_woe: {n_splits: 5, m: 10, random_state: 42}}]
+    categorical_ordinal: [ordinal_encoder, standard_scaler]
+    numeric_interactions: [{ratio_interactions: {pairs: [[Credit_amount, Duration], [Credit_amount, Age], [Duration, Age]]}}, yeo_johnson]
+    categorical_highcard: [cross_category, {oof_woe: {n_splits: 5, m: 10, random_state: 42}}]
+    text_complaint: [{text_tfidf_svd: {max_features: 500, n_components: 5, random_state: 42}}]
+    numeric_signal: [standard_scaler]
+    numeric_dfs: [yeo_johnson]
+  partitioning:
+    numeric_continuous: [{winsorize: {lower: 0.05, upper: 0.95}}]
+    numeric_discrete: []
+    categorical_nominal: [one_hot]
+    categorical_ordinal: [ordinal_encoder]
+    numeric_interactions: [{ratio_interactions: {pairs: [[Credit_amount, Duration], [Credit_amount, Age], [Duration, Age]]}}]
+    categorical_highcard: [cross_category, {oof_woe: {n_splits: 5, m: 10, random_state: 42}}]
+    text_complaint: [{text_tfidf_svd: {max_features: 500, n_components: 5, random_state: 42}}]
+    numeric_signal: []
+    numeric_dfs: []
+
+# --- параметри Кроків 2–5 (не впливають на ColumnTransformer) ---
+signal:
+  n_mfcc: 13
+  n_fft: 32
+  hop_length: 8
+  n_mels: 20
+temporal:
+  period: 12
+  rolling_window: 3
+dfs:
+  max_depth: 2
+  agg_primitives: [mean, max, count]
+  trans_primitives: [log, divide_numeric]
+  primitive_options:
+    divide_numeric:
+      include_dataframes: [payments]
+      ignore_columns: {payments: [month_sin, month_cos]}
+  max_features_fallback: 300
+selection:
+  k_filter: 30
+  k_sfs: 15
+  sfs_cv: 3
+  l1_C: 0.1
+experiments:
+  test_size: 0.3
+  random_state: 42

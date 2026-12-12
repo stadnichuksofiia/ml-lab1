@@ -49,7 +49,7 @@ def split(df: pd.DataFrame):
 
 def _steps_text(spec_list) -> str:
     names = [s if isinstance(s, str) else next(iter(s)) for s in spec_list]
-    return " → ".join(names)
+    return " → ".join(names) if names else "без трансформацій (лише імпутація)"
 
 
 def metadata_table(cfg_a: str, cfg_b: str, X_train, y_train) -> pd.DataFrame:
